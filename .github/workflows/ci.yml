@@ -33,7 +33,11 @@ jobs:
 
       - name: Build container image
         if: runner.os == 'Linux'
-        run: docker build --tag atlas:ci .
+        run: |
+          docker build --tag atlas:ci .
+          docker run --rm atlas:ci demo
 
-      - name: Validate Python launcher syntax
-        run: python -m py_compile main.py
+      - name: Validate Python tooling
+        run: |
+          python -m py_compile main.py tools/fetch_gtfs.py
+          python -m unittest discover -s tests -t . -p "test_*.py"

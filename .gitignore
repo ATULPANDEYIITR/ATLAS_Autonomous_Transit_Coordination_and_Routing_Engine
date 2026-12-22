@@ -12,6 +12,12 @@ Thumbs.db
 *.csv
 *.jsonl
 
+# Downloaded transit feeds and local datasets
+/data/
+*.pb
+*.zip
+*.gtfs
+
 # Environment and secrets
 .env
 .env.*

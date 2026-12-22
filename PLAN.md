@@ -2,31 +2,50 @@
 
 ## Definition of done
 
-- [x] Preserve the starting repository state before edits.
-- [x] Implement a reusable C++17 transit graph and route planner.
-- [x] Validate stop names, connection travel times, capacities, and passenger inputs.
-- [x] Support transfer limits, transfer penalties, excluded lines, and inactive services.
-- [x] Provide a usable CLI for listing stops, planning routes, and running a demo.
-- [x] Add native unit tests for core routing and invalid-input cases.
-- [x] Configure CMake install and test targets.
-- [x] Add cross-platform CI for build and test.
-- [x] Document installation, usage, configuration, architecture, limits, and troubleshooting.
-- [x] Add a container build recipe for distribution.
-- [ ] Validate the Docker image in an environment with Docker available.
-- [ ] Integrate an authoritative real-world transit feed before any operational deployment.
-- [ ] Add schedule-aware and real-time routing only after feed contracts and service requirements are defined.
+- [x] Preserve the original repository state on backup-before-agent.
+- [x] Implement a reusable C++17 sample transit graph and route planner.
+- [x] Add validation, capacity filters, transfer limits, line exclusions, and service activation.
+- [x] Add CLI commands and a Python launcher.
+- [x] Add standard GTFS Schedule directory ingestion.
+- [x] Validate core GTFS files, table columns, identifiers, service calendars, date exceptions, and stop-time order.
+- [x] Add service-date-aware earliest-arrival routing.
+- [x] Support minimum transfer times, maximum changes, blocked stops, avoided routes, and conservative wheelchair filtering.
+- [x] Support GTFS times beyond 24:00:00.
+- [x] Add a bounded GTFS-Realtime Protocol Buffers parser for FULL_DATASET feeds.
+- [x] Apply scheduled-trip cancellations, independent arrival/departure delays, skipped stops, and basic unbounded NO_SERVICE route/stop/trip alerts.
+- [x] Reject unsupported trip/stop relationships and absolute-time predictions rather than misapplying them.
+- [x] Enforce realtime feed timestamp freshness and reject undated trip-instance updates by default.
+- [x] Add HTTPS-only Schedule/Realtime feed acquisition with optional SHA-256 pinning, same-origin redirects, root-table checks, safe ZIP extraction, and non-overwrite behavior.
+- [x] Review and document candidate Lucknow/India GTFS data sources and their reuse/licence limits.
+- [x] Add native and Python tests plus self-contained GTFS and realtime fixtures.
+- [x] Add cross-platform CI and a Linux Docker build check.
+- [x] Document data limits, feed acquisition, operations, setup, architecture, and troubleshooting.
+- [ ] Add standards-complete interpretation of transfers.txt, including inter-stop footpaths, transfer types, and trip-specific rules.
+- [ ] Add frequency-based service (frequencies.txt exact_times=0 and exact_times=1) with clearly defined wait-time semantics.
+- [ ] Add timezone-safe evaluation of time-bounded alerts and absolute realtime event timestamps.
+- [ ] Add broader alert selector mapping, service alert explanations, vehicle positions, occupancy, trip modifications, and added/replacement trips.
+- [ ] Add agency-level source provenance, feed polling/scheduling, durable snapshots, metrics, alerting, and monitoring.
+- [ ] Add a real agency feed only after source, reuse permission, update cadence, and operational owner are verified.
+- [ ] Complete full GTFS Schedule and GTFS-Realtime conformance testing before passenger-facing production use.
 
 ## Prioritized milestones
 
-1. **Core engine:** graph representation, route search, capacity and transfer constraints, service availability.
-2. **Developer experience:** CLI, CMake targets, unit tests, Python launcher.
-3. **Quality gates:** compiler warnings, CI matrix, input and failure handling.
-4. **Documentation and packaging:** README, changelog, environment template, ignore rules, container recipe.
-5. **Operational integration (out of current scope):** validated feeds, realtime updates, data governance, monitoring, and separately authorized dispatch interfaces.
+1. **Routing core:** reusable graph, validation, sample route planner.
+2. **GTFS timetable:** static feed ingestion, calendars, earliest-arrival routing, and accessibility constraints.
+3. **Realtime disruption overlay:** cancellations, independent relative delays, skipped stops, and narrowly scoped NO_SERVICE alerts.
+4. **Feed acquisition:** protected HTTPS download, bounded file sizes, integrity checks, safe archive extraction.
+5. **Quality gates:** CI, fixture coverage, malformed-input checks, container build.
+6. **Production boundary:** complete standards coverage, agency-approved feeds, timezone handling, observability, security review, and operational acceptance.
 
 ## Decisions
 
-- Use standard C++17 and the standard library to avoid new runtime dependencies.
-- Optimize generalized journey cost (travel time plus configurable transfer penalties), then travel time and transfer count.
-- Use a synthetic network as an explicit demo fixture, not as a representation of a real city.
-- Keep the current deliverable as an advisory CLI. No live-service or vehicle-control integration is assumed.
+- Retain C++17 and the standard library to avoid adding a runtime dependency.
+- Require an extracted GTFS directory for routing; the Python acquisition utility can download and safely extract a Schedule ZIP.
+- Require all agencies in one loaded feed to share one agency timezone.
+- Reject non-empty transfers.txt and frequencies.txt until their full semantics are implemented.
+- Apply only relative realtime delays to scheduled trips; preserve arrival and departure delay values separately.
+- Apply only unbounded NO_SERVICE alerts with one route, stop, or scheduled-trip selector. Skip time-bounded and complex selectors until they can be evaluated safely.
+- Reject differential realtime feeds and unsupported trip relationships.
+- Ignore trip updates without start_date unless an explicit provider-trust override is supplied.
+- Read optional HTTP Authorization only from the ATLAS_GTFS_AUTHORIZATION environment variable.
+- Do not include live vehicle-control or dispatch functions in this advisory route-planning repository.

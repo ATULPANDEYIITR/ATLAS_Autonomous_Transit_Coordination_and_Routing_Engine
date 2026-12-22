@@ -1,0 +1,5 @@
+stop_id,stop_name,stop_lat,stop_lon,location_type,wheelchair_boarding
+A,Central,26.8500,80.9500,0,1
+B,"Museum, North",26.8550,80.9550,0,1
+C,University,26.8600,80.9600,0,1
+D,Airport,26.7600,80.8800,0,1

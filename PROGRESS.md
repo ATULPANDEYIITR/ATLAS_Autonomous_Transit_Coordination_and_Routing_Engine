@@ -36,6 +36,31 @@
 - No live web service exists or is deployed: the delivered application is a command-line engine with an optional container image.
 - Docker was unavailable locally; the Dockerfile was validated by a successful GitHub Actions image build.
 - The available GitHub connector cannot create lightweight tags or releases. The starting state is preserved on backup-before-agent; no release tag was created.
+## Latest follow-up work
+
+- Added independent arrival and departure delay storage and propagation for GTFS-Realtime stop events.
+- Added basic no-service alert parsing for unbounded single route, stop, or scheduled-trip selectors. Time-bounded and complex selectors are counted and not applied.
+- Added a conservative default that ignores trip updates without start_date; the CLI exposes an explicit override when a feed publisher guarantees instance uniqueness.
+- Added an HTTPS-only GTFS fetch tool with optional environment-based Authorization, same-host HTTPS redirects, response size limits, SHA-256 pinning, and safe ZIP extraction.
+- Added Python tests for URL validation, core GTFS ZIP contents, path traversal, non-empty destination refusal, and redirect behavior.
+- Expanded README, PLAN, CHANGELOG, .env.example, .gitignore, and CI to include the new acquisition and realtime behavior.
+- Added support for trip-level realtime delay updates without per-stop events, and reject invalid trip start dates.
+- Added safe archive root-table checks, same-origin/same-port HTTPS redirect enforcement, and refusal to overwrite existing download targets.
+- Added regression tests for these downloader and realtime cases.
+- Reviewed candidate India/Lucknow sources and documented provenance/licensing in DATA_SOURCES.md; no third-party feed was copied into the repository because the Lucknow bus listing has no stated licence and the Metro feed's ODbL-derived content requires a separate compatibility review.
+- Pending verification: CI compilation and tests for the latest C++ and Python changes.
+
+## Follow-up implementation in progress
+
+- Added a standard GTFS Schedule loader and timetable-aware earliest-arrival planner in include/atlas/gtfs.hpp.
+- Added GTFS service-date calendar evaluation and calendar_dates exceptions.
+- Added after-midnight GTFS service times, transfer minimums, route/stop filters, and conservative wheelchair-accessibility constraints.
+- Added a bounded GTFS-Realtime Protocol Buffers parser for FULL_DATASET trip updates: cancellations, relative delay updates, and skipped stops.
+- Added realtime feed timestamp freshness enforcement in the CLI.
+- Added a self-contained small GTFS feed fixture with calendar exceptions, accessible/inaccessible trips, quoted CSV values, and realtime test messages.
+- Expanded CLI commands to gtfs-check and gtfs-route, and expanded README/PLAN/CHANGELOG for the new data interfaces.
+- Pending: compile and execute the new test suite through CI; fix any findings before treating this increment as complete.
+
 ## Scope boundary
 
-The included graph is synthetic. Real-time transit feeds, schedules, passenger information, actual dispatch, and vehicle actuation are not implemented. Do not use the sample graph for live operational decisions.
+The bundled sample graph is synthetic. GTFS Schedule, a bounded GTFS-Realtime trip-update subset, basic unbounded NO_SERVICE alerts, and HTTPS feed acquisition are implemented. Full transfer/frequency semantics, time-bounded alerts, vehicle positions, a real agency feed, and production monitoring remain incomplete. ATLAS is an advisory planner only; do not use it for live dispatch, vehicle control, or safety-critical decisions.
