@@ -31,5 +31,9 @@ jobs:
       - name: Run unit tests
         run: ctest --test-dir build -C Release --output-on-failure
 
+      - name: Build container image
+        if: runner.os == 'Linux'
+        run: docker build --tag atlas:ci .
+
       - name: Validate Python launcher syntax
         run: python -m py_compile main.py
