@@ -1,0 +1,1 @@
+"""ATLAS automated test package."""
