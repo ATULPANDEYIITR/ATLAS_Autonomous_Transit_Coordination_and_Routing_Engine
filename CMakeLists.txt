@@ -14,7 +14,7 @@ else()
     target_compile_options(atlas_core INTERFACE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_executable(atlas src/main.cpp)
+add_executable(atlas main.cpp)
 target_link_libraries(atlas PRIVATE atlas_core)
 
 include(CTest)
