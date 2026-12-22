@@ -66,7 +66,7 @@ def validate_schedule_zip(path: Path) -> None:
                 raise ValueError(
                     "GTFS ZIP must contain required tables at its root; missing: " + ", ".join(sorted(missing))
                 )
-            if not ({"calendar.txt", "calendar_dates.txt"} & set(names)):
+            if not ({"calendar.txt", "calendar_dates.txt"} & root_names):
                 raise ValueError(
                     "GTFS ZIP requires calendar.txt, calendar_dates.txt, or both."
                 )

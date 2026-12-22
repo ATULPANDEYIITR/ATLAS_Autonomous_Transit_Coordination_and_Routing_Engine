@@ -85,6 +85,19 @@ class GtfsFetchTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 safe_extract_schedule(archive_path, target)
 
+    def test_calendar_table_must_be_at_archive_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "no-root-calendar.zip"
+            with zipfile.ZipFile(path, "w") as archive:
+                for name in (
+                    "agency.txt", "stops.txt", "routes.txt", "trips.txt",
+                    "stop_times.txt",
+                ):
+                    archive.writestr(name, "header\n")
+                archive.writestr("extra/calendar.txt", "header\n")
+            with self.assertRaises(ValueError):
+                validate_schedule_zip(path)
+
     def test_nested_schedule_tables_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "nested.zip"

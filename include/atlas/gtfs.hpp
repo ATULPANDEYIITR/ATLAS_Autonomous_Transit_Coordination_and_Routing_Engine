@@ -823,29 +823,34 @@ private:
 
     static int effective_delay(const GtfsTrip& trip, std::size_t stop_index,
                                bool for_departure) {
-        std::optional<int> delay = trip.realtime_trip_delay;
+        int delay_seconds = trip.realtime_trip_delay.value_or(0);
+        bool has_delay = trip.realtime_trip_delay.has_value();
         for (std::size_t i = 0; i <= stop_index; ++i) {
             const auto update = trip.realtime_delay_updates.find(trip.stop_times[i].sequence);
             if (update == trip.realtime_delay_updates.end()) continue;
             const auto& prediction = update->second;
             if (prediction.no_data) {
-                delay.reset();
+                delay_seconds = 0;
+                has_delay = false;
                 continue;
             }
-            if (i == stop_index) {
-                if (for_departure) {
-                    if (prediction.departure_seconds) delay = prediction.departure_seconds;
-                    else if (prediction.arrival_seconds) delay = prediction.arrival_seconds;
-                } else if (prediction.arrival_seconds) {
-                    delay = prediction.arrival_seconds;
-                }
+            const std::optional<int>* selected = nullptr;
+            if (i == stop_index && !for_departure) {
+                if (prediction.arrival_seconds) selected = &prediction.arrival_seconds;
+            } else if (i == stop_index) {
+                if (prediction.departure_seconds) selected = &prediction.departure_seconds;
+                else if (prediction.arrival_seconds) selected = &prediction.arrival_seconds;
             } else if (prediction.departure_seconds) {
-                delay = prediction.departure_seconds;
+                selected = &prediction.departure_seconds;
             } else if (prediction.arrival_seconds) {
-                delay = prediction.arrival_seconds;
+                selected = &prediction.arrival_seconds;
+            }
+            if (selected) {
+                delay_seconds = **selected;
+                has_delay = true;
             }
         }
-        return delay.value_or(0);
+        return has_delay ? delay_seconds : 0;
     }
 
     std::map<std::string, GtfsStop> stops_;
