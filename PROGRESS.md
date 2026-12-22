@@ -23,17 +23,19 @@
 
 - GCC 14.2.0: CMake configure/build succeeded; CTest passed (15 assertions in the native test executable).
 - Clang 17.0.0: CMake configure/build succeeded; CTest passed (15 assertions in the native test executable).
-- Python 3.13.5: launcher passed `py_compile`; launcher successfully ran the demo against the built executable.
+- Python 3.13.5: launcher passed py_compile and successfully ran the demo against the built executable.
 - CLI smoke checks: demo and avoided-line route returned the expected plans.
-- Secret-pattern scan on the local source/configuration copy found no credential-like assignments.
+- Secret-pattern scan of source/configuration found no credential-like assignments.
+- GitHub Actions run for commit 0a07c1c923f2f33beb8565745b4322ceeded8698: Ubuntu and Windows jobs succeeded. Both checked out the committed branch, configured and built with CMake, passed CTest, and validated Python syntax.
+- Docker image build succeeded in the Ubuntu CI job. The Windows job skipped the Linux-only container step.
 
 ## Pending verification
 
-- Confirm the GitHub Actions CI run for the pushed commit completes successfully.
-- Verify the README commands against a fresh checkout where network access is available.
-- Build the Docker image on a Docker-capable host.
-- Create a GitHub release only after all applicable gates pass and release creation is available.
-
+- A local fresh clone could not be created because DNS/network access to github.com is blocked in the execution container. The GitHub Actions jobs provided clean checkouts and verified the documented configure/build/test sequence.
+- No real-world GTFS/GTFS-RT feed, timetable, or operations integration was present in the starter repository. Those interfaces and their data contracts must be supplied before operational transit use.
+- No live web service exists or is deployed: the delivered application is a command-line engine with an optional container image.
+- Docker was unavailable locally; the Dockerfile was validated by a successful GitHub Actions image build.
+- The available GitHub connector cannot create lightweight tags or releases. The starting state is preserved on backup-before-agent; no release tag was created.
 ## Scope boundary
 
 The included graph is synthetic. Real-time transit feeds, schedules, passenger information, actual dispatch, and vehicle actuation are not implemented. Do not use the sample graph for live operational decisions.
