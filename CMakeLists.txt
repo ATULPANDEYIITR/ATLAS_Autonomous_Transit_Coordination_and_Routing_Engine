@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(ATLAS VERSION 1.1.0 DESCRIPTION "Autonomous Transit Coordination and Routing Engine" LANGUAGES CXX)
+project(ATLAS VERSION 1.2.0 DESCRIPTION "Autonomous Transit Coordination and Routing Engine" LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

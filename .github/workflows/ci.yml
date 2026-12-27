@@ -39,5 +39,5 @@ jobs:
 
       - name: Validate Python tooling
         run: |
-          python -m py_compile main.py tools/fetch_gtfs.py
+          python -m py_compile main.py tools/fetch_gtfs.py tools/audit_gtfs.py
           python -m unittest discover -s tests -t . -p "test_*.py"
