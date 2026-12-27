@@ -61,6 +61,16 @@
 - Expanded CLI commands to gtfs-check and gtfs-route, and expanded README/PLAN/CHANGELOG for the new data interfaces.
 - Pending: compile and execute the new test suite through CI; fix any findings before treating this increment as complete.
 
+## GTFS feed audit milestone
+
+- Added tools/audit_gtfs.py as a read-only preflight utility with human-readable and JSON reports.
+- Added checks for required files/columns, duplicate IDs, cross-table references, agency timezones, coordinates, route names/types, calendar dates/exceptions, stop-time sequences, and time monotonicity.
+- Added explicit runtime-compatibility warnings for populated transfers.txt and frequencies.txt; the audit does not claim these features are supported by the router.
+- Added bounded per-table byte and row limits and confirmed the tool does not modify feed files.
+- Added nine Python regression tests; the isolated local test run passed all nine.
+- Updated README, PLAN, CHANGELOG, CMake version, and CI syntax validation.
+- Pending: cross-platform GitHub Actions run on the feature pull request; native C++ code was not changed in this milestone.
+
 ## Scope boundary
 
 The bundled sample graph is synthetic. GTFS Schedule, a bounded GTFS-Realtime trip-update subset, basic unbounded NO_SERVICE alerts, and HTTPS feed acquisition are implemented. Full transfer/frequency semantics, time-bounded alerts, vehicle positions, a real agency feed, and production monitoring remain incomplete. ATLAS is an advisory planner only; do not use it for live dispatch, vehicle control, or safety-critical decisions.

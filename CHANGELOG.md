@@ -2,6 +2,20 @@
 
 All notable project changes are recorded here.
 
+## [1.2.0] - Unreleased
+
+### Added
+- Read-only GTFS preflight audit CLI with human-readable and versioned JSON reports.
+- Cross-table checks for duplicate identifiers and stop, route, trip, and service references.
+- Coordinate bounds, calendar values/date exceptions, stop-time sequence, and journey-time chronology checks.
+- Explicit warnings for non-empty transfers.txt and frequencies.txt, which the current routing loader does not support.
+- Resource limits for audit input tables and row counts.
+- Nine isolated Python regression tests for valid/invalid feeds, structured output, strict mode, extended service-day times, and non-mutation.
+
+### Changed
+- CI syntax validation now includes the feed audit tool.
+- CMake project version advanced to 1.2.0.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added

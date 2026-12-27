@@ -79,6 +79,22 @@ The loader requires **agency.txt**, **stops.txt**, **routes.txt**, **trips.txt**
 
 The implementation currently supports one agency timezone per feed. Query times are interpreted in that agency's local service-day clock. A GTFS time such as **25:10:00** is accepted and means 01:10 on the calendar day after the start of that service day.
 
+## Read-only GTFS feed preflight audit
+
+Run an independent ATLAS-oriented quality audit before loading an agency feed:
+
+~~~sh
+python tools/audit_gtfs.py --feed ./data/agency-feed
+python tools/audit_gtfs.py --feed ./data/agency-feed --json
+python tools/audit_gtfs.py --feed ./data/agency-feed --json --strict > audit-report.json
+~~~
+
+The audit checks required table and column presence, duplicate identifiers, route/trip/service/stop references, stop coordinates, service-calendar values, calendar-date exceptions, stop-time sequence and chronology, and the runtime compatibility of non-empty `transfers.txt` and `frequencies.txt`. It reports row counts and structured findings without changing the source feed.
+
+Exit codes are **0** when no errors are found, **1** when `--strict` is enabled and warnings remain, and **2** when errors are found. Warnings are allowed by default. The JSON report includes a schema version, status, counts, findings, and explicit ATLAS runtime limitations.
+
+This is a **preflight quality audit**, not a complete GTFS Schedule conformance validator. A passing report does not establish data licensing, publisher authority, freshness, accessibility-pathway correctness, or operational suitability. ATLAS still rejects non-empty `transfers.txt` and `frequencies.txt` until those semantics are implemented.
+
 ## Secure feed acquisition
 
 The standard-library Python downloader retrieves an agency-published Schedule ZIP or Realtime Protocol Buffers file over HTTPS. It rejects HTTP URLs, redirects to another host or to HTTP, credentials embedded in URLs, oversized responses, and mismatched optional SHA-256 digests. Schedule ZIP validation checks the required core tables. Optional extraction rejects path traversal and symbolic links and refuses to overwrite a non-empty directory.
@@ -210,7 +226,7 @@ The real-time adapter supports the **FULL_DATASET** feed incrementality mode and
 
 ## Tests
 
-The native test suite includes the synthetic sample network, a self-contained GTFS feed fixture, calendar exceptions, transfer constraints, accessible-trip filtering, trip cancellation, independent realtime arrival/departure delays, skipped stops, basic NO_SERVICE alerts, quoted CSV values, and malformed protobuf rejection. The Python test suite covers feed URL validation, GTFS ZIP structure, safe extraction, non-overwrite behavior, and redirect restrictions.
+The native test suite includes the synthetic sample network, a self-contained GTFS feed fixture, calendar exceptions, transfer constraints, accessible-trip filtering, trip cancellation, independent realtime arrival/departure delays, skipped stops, basic NO_SERVICE alerts, quoted CSV values, and malformed protobuf rejection. The Python test suite covers feed URL validation, GTFS ZIP structure, safe extraction, non-overwrite behavior, redirect restrictions, and the read-only GTFS preflight audit (identifiers, references, coordinates, calendars, stop-time integrity, JSON output, and strict exit handling).
 
 ~~~sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON

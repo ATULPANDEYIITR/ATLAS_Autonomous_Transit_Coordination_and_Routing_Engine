@@ -20,6 +20,7 @@
 - [x] Add native and Python tests plus self-contained GTFS and realtime fixtures.
 - [x] Add cross-platform CI and a Linux Docker build check.
 - [x] Document data limits, feed acquisition, operations, setup, architecture, and troubleshooting.
+- [x] Add a read-only GTFS preflight auditor with structured JSON output, referential-integrity checks, coordinate/calendar/time validation, resource limits, and runtime-compatibility warnings.
 - [ ] Add standards-complete interpretation of transfers.txt, including inter-stop footpaths, transfer types, and trip-specific rules.
 - [ ] Add frequency-based service (frequencies.txt exact_times=0 and exact_times=1) with clearly defined wait-time semantics.
 - [ ] Add timezone-safe evaluation of time-bounded alerts and absolute realtime event timestamps.
@@ -34,12 +35,13 @@
 2. **GTFS timetable:** static feed ingestion, calendars, earliest-arrival routing, and accessibility constraints.
 3. **Realtime disruption overlay:** cancellations, independent relative delays, skipped stops, and narrowly scoped NO_SERVICE alerts.
 4. **Feed acquisition:** protected HTTPS download, bounded file sizes, integrity checks, safe archive extraction.
-5. **Quality gates:** CI, fixture coverage, malformed-input checks, container build.
+5. **Quality gates:** CI, fixture coverage, malformed-input checks, read-only feed audit, container build.
 6. **Production boundary:** complete standards coverage, agency-approved feeds, timezone handling, observability, security review, and operational acceptance.
 
 ## Decisions
 
 - Retain C++17 and the standard library to avoid adding a runtime dependency.
+- Keep feed auditing as a separate, read-only Python standard-library utility; report ATLAS-specific compatibility limits and do not claim full GTFS conformance.
 - Require an extracted GTFS directory for routing; the Python acquisition utility can download and safely extract a Schedule ZIP.
 - Require all agencies in one loaded feed to share one agency timezone.
 - Reject non-empty transfers.txt and frequencies.txt until their full semantics are implemented.

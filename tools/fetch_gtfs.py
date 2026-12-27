@@ -138,7 +138,7 @@ def download(url: str, destination: Path, kind: str, max_bytes: int,
         raise ValueError("ATLAS_GTFS_AUTHORIZATION exceeds the 8192-character limit.")
 
     headers = {
-        "User-Agent": "ATLAS-GTFS-Fetcher/1.1",
+        "User-Agent": "ATLAS-GTFS-Fetcher/1.2",
         "Accept": "application/zip, application/x-protobuf, application/octet-stream",
     }
     if authorization:
